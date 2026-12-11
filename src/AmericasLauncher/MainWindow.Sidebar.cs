@@ -267,7 +267,7 @@ public partial class MainWindow
             Padding = new Thickness(2, 0, 10, 0),
             VerticalAlignment = VerticalAlignment.Center,
             Background = Brushes.Transparent,
-            Cursor = Cursors.SizeNS,
+            Cursor = Cursors.Hand,
             ToolTip = "Drag to reorder",
         };
         handle.SetResourceReference(TextBlock.ForegroundProperty, "Text.Tertiary");
