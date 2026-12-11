@@ -792,6 +792,8 @@
                                 <TextBlock Text="New" Margin="8,2,0,0" FontSize="10.5" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="#FACC15" Opacity="0.45"/>
                             </StackPanel>
                         </RadioButton>
+                        <!-- The entries under Launch (Settings > Sidebar Entries), ordered and labelled in MainWindow.Sidebar.cs -->
+                        <StackPanel x:Name="CustomNavPanel">
                         <RadioButton x:Name="CnfNavButton" GroupName="Nav"
                                      Style="{StaticResource NavRadioStyle}"
                                      Margin="8,0,0,0"
@@ -836,8 +838,18 @@
                                 <TextBlock Text="ReVIctory" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
-                        <!-- The user's own entries (Settings > Sidebar Entries), built in MainWindow.Sidebar.cs -->
-                        <StackPanel x:Name="CustomNavPanel"/>
+                        <RadioButton x:Name="VodkaNavButton" GroupName="Nav"
+                                     Style="{StaticResource NavRadioStyle}"
+                                     Margin="8,0,0,0"
+                                     Height="30"
+                                     FontSize="13"
+                                     Checked="VodkaNav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="└──" Margin="0,0,6,0" VerticalAlignment="Center" FontFamily="Consolas" Foreground="{DynamicResource Text.Tertiary}"/>
+                                <TextBlock Text="Vodka" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+                        </StackPanel>
                         <Border Height="1" Background="#3B4659" Margin="6,6"/>
                         <RadioButton x:Name="SaveNavButton" GroupName="Nav"
                                      Style="{StaticResource NavRadioStyle}"
@@ -983,7 +995,8 @@
                     <!-- Top Runner Cards (2x3 Grid) + Status Color Legend -->
                     <Grid Grid.Row="0" Margin="0,0,0,12">
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="300"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition x:Name="RunnerCardsRow" Height="300"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
@@ -991,7 +1004,16 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <Grid Grid.Column="0">
+                        <StackPanel x:Name="VodkaPageHeader" Grid.Row="0" Grid.Column="0" Visibility="Collapsed">
+                            <TextBlock>
+                                <Run Text="Vodka" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC"/>
+                                <Run Text="  by skuza-oss" FontSize="11.5" Foreground="#94A3B8"/>
+                            </TextBlock>
+                            <TextBlock Text="Install / Update source downloads Vodka with git, Build compiles it and Launch Game starts it. NVIDIA RTX only."
+                                       FontSize="12.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,12"/>
+                        </StackPanel>
+
+                        <Grid Grid.Row="1" Grid.Column="0">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="*"/>
@@ -1081,7 +1103,7 @@
                         </Grid>
 
                         <!-- Vodka notes, under the runner cards so they never cover one -->
-                        <Border x:Name="VodkaNoteBorder" Grid.Row="1" Grid.Column="0"
+                        <Border x:Name="VodkaNoteBorder" Grid.Row="2" Grid.Column="0"
                                 Visibility="Collapsed"
                                 Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1"
                                 CornerRadius="10" Padding="14,8" Margin="0,8,8,0">
@@ -1093,7 +1115,7 @@
                             </StackPanel>
                         </Border>
 
-                        <Grid Grid.Column="1" Margin="4,0,0,0">
+                        <Grid Grid.Row="1" Grid.Column="1" Margin="4,0,0,0">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="*"/>
                                 <RowDefinition Height="8"/>
@@ -2743,7 +2765,7 @@
                                 <Expander.Header>
                                     <StackPanel>
                                         <TextBlock Text="Sidebar Entries" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
-                                        <TextBlock Text="Add your own items under Launch: a label, a runner and an optional version (git tag or branch). A version is installed in its own folder; delete it under Storage before removing the entry."
+                                        <TextBlock Text="The items under Launch. Rename or remove the default ones, or add your own: a label, a page or runner and, for runners, an optional version (git tag or branch). A version is installed in its own folder; delete it under Storage before removing the entry."
                                                    FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </Expander.Header>

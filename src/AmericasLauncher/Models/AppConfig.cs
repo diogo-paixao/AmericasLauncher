@@ -40,7 +40,7 @@ public sealed class AppConfig
     public string OneClickRunnerId { get; set; } = "";
 
     /// <summary>The user's own sidebar items under Launch (Settings > Sidebar Entries), in order.</summary>
-    public List<SidebarEntry> SidebarEntries { get; set; } = new();
+    public List<SidebarEntry> SidebarEntries { get; set; } = SidebarEntry.Defaults();
 
     public string GameFolder { get; set; } = "";
     public string GameExe { get; set; } = "";
