@@ -836,6 +836,8 @@
                                 <TextBlock Text="ReVIctory" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
+                        <!-- The user's own entries (Settings > Sidebar Entries), built in MainWindow.Sidebar.cs -->
+                        <StackPanel x:Name="CustomNavPanel"/>
                         <Border Height="1" Background="#3B4659" Margin="6,6"/>
                         <RadioButton x:Name="SaveNavButton" GroupName="Nav"
                                      Style="{StaticResource NavRadioStyle}"
@@ -2728,6 +2730,25 @@
                                              Margin="12,0,0,0"/>
                                 </Grid>
                             </StackPanel>
+                        </Border>
+
+<!-- Sidebar Entries: the user's own items under Launch -->
+                        <Border Background="#212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12"
+                                Padding="20,16,20,18" Margin="0,0,0,16">
+                            <Expander Style="{StaticResource CardExpanderStyle}" IsExpanded="False">
+                                <Expander.Header>
+                                    <StackPanel>
+                                        <TextBlock Text="Sidebar Entries" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
+                                        <TextBlock Text="Add your own items under Launch: a label, a runner and an optional version (git tag or branch). A version is installed in its own folder; delete it under Storage before removing the entry."
+                                                   FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Expander.Header>
+                                <StackPanel>
+                                    <StackPanel x:Name="SidebarEntryRows"/>
+                                    <Button Content="Add entry" HorizontalAlignment="Left" Padding="16,8"
+                                            Click="AddSidebarEntry_Click"/>
+                                </StackPanel>
+                            </Expander>
                         </Border>
 
 <!-- Custom Runners 1-3: GitHub URL without .git (collapsed until clicked) -->

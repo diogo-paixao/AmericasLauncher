@@ -33,8 +33,10 @@ public partial class MainWindow
     private IEnumerable<RadioButton> NavButtons() => new[]
     {
         HomeNavButton, ReleaseNotesNavButton, LaunchNavButton, CnfNavButton, NvidiaNavButton, FoxHoundNavButton,
-        ReVIctoryNavButton, SaveNavButton, ModsNavButton, FoldersNavButton, PortStatusNavButton, SettingsNavButton,
-    };
+        ReVIctoryNavButton,
+    }
+    .Concat(CustomNavPanel.Children.OfType<RadioButton>())
+    .Concat(new[] { SaveNavButton, ModsNavButton, FoldersNavButton, PortStatusNavButton, SettingsNavButton });
 
     private void MoveControllerFocus(GamepadService.Nav nav)
     {

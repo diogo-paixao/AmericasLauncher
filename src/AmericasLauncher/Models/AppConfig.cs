@@ -39,6 +39,9 @@ public sealed class AppConfig
     /// <summary>Home > Quick Play: the runner of the finished setup ("" = no setup).</summary>
     public string OneClickRunnerId { get; set; } = "";
 
+    /// <summary>The user's own sidebar items under Launch (Settings > Sidebar Entries), in order.</summary>
+    public List<SidebarEntry> SidebarEntries { get; set; } = new();
+
     public string GameFolder { get; set; } = "";
     public string GameExe { get; set; } = "";
     public string SelectedRunnerId { get; set; } = "nvidia";

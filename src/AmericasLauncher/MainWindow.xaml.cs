@@ -109,6 +109,8 @@ public partial class MainWindow : Window
         EnsureLogTimer();
 
 
+        RebuildSidebarEntries();
+
         Loaded += (_, _) => { LoadReleaseNotes(); UpdateOneClickState(); Localizer.ApplyAll(); };   // the launcher opens on Home
         Loaded += async (_, _) => await AutoCheckUpdateAsync();
 
@@ -264,6 +266,7 @@ public partial class MainWindow : Window
 
         var custom = _profiles.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
         if (custom != null) custom.GitUrl = url;
+        RebuildSidebarEntries();   // pinned copies hold their own URL
 
         if (status != null)
         {
@@ -1453,7 +1456,7 @@ public partial class MainWindow : Window
         if (FoldersNavButton.IsChecked == true) RefreshFoldersPage();
         if (ModsNavButton.IsChecked == true) { RefreshModsPage(); RefreshVictoryModsPage(); }
         if (SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) RefreshCnfPaths();
-        LaunchView.Visibility = LaunchNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        LaunchView.Visibility = LaunchNavButton.IsChecked == true || SidebarEntrySelected ? Visibility.Visible : Visibility.Collapsed;
         NvidiaView.Visibility = NvidiaNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (NvidiaNavButton.IsChecked == true) { UpdateNvidiaState(); LoadNvidiaSettings(); }
         FoxHoundView.Visibility = FoxHoundNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -1475,6 +1478,7 @@ public partial class MainWindow : Window
         if (SettingsNavButton.IsChecked == true)
         {
             LoadLaunchOptionsEditor();
+            LoadSidebarEditor();
             await RefreshStorageAsync();
         }
     }
@@ -1806,6 +1810,7 @@ public partial class MainWindow : Window
             list.Add(CnfStorageItem(CnfDisplayName(CnfRunner.Community), CnfCommunityFolder));
             list.Add(CnfStorageItem(CnfDisplayName(CnfRunner.Amd), CnfAmdFolder));
             list.AddRange(_profiles.Where(p => p.IsCustom && !string.IsNullOrWhiteSpace(p.GitUrl)).Select(StorageItemFor));
+            list.AddRange(_launchProfiles.Where(p => p.Variant != null).Select(StorageItemFor));
             return (cBytes, list);
         });
 
@@ -1913,7 +1918,7 @@ public partial class MainWindow : Window
         try
         {
             await Task.Run(() => RunnerService.DeleteDirectorySafe(RunnerService.SourceDir(profile)));
-            _config.InstalledVersions.Remove(profile.Id);
+            _config.InstalledVersions.Remove(profile.Key);
             _configService.Save(_config);
 
             // Show it as not installed right away: card colour, its launch-options gear, and the Launch Options list.
@@ -2432,7 +2437,7 @@ public partial class MainWindow : Window
 
     /// <summary>The short revision this runner was last built from, or null if the launcher does not know.</summary>
     private string? BuiltVersion(RunnerProfile profile) =>
-        _config.InstalledVersions.TryGetValue(profile.Id, out var v) && !string.IsNullOrWhiteSpace(v) ? v : null;
+        _config.InstalledVersions.TryGetValue(profile.Key, out var v) && !string.IsNullOrWhiteSpace(v) ? v : null;
 
     private bool IsMissingCustomUrl(RunnerProfile? profile) =>
         profile != null &&
@@ -2548,7 +2553,7 @@ public partial class MainWindow : Window
             Dispatcher.Invoke(() =>
             {
                 p.HealthState = state;
-                if (Selected?.Id == p.Id)
+                if (ReferenceEquals(Selected, p))
                     UpdateRunnerLegendAndButtons(p);
             });
         });
