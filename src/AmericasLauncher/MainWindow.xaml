@@ -973,7 +973,7 @@
                 <!-- VIEW 1: LAUNCH -->
                 <Grid x:Name="LaunchView" Visibility="Collapsed">
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="300"/>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -982,6 +982,10 @@
 
                     <!-- Top Runner Cards (2x3 Grid) + Status Color Legend -->
                     <Grid Grid.Row="0" Margin="0,0,0,12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="300"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="3*"/>
                             <ColumnDefinition Width="*"/>
@@ -1008,7 +1012,7 @@
                                  Margin="-5,0,8,0">
                             <ListBox.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <UniformGrid Columns="3" Rows="3"/>
+                                    <UniformGrid Columns="3"/>
                                 </ItemsPanelTemplate>
                             </ListBox.ItemsPanel>
                             <ListBox.ItemTemplate>
@@ -1074,20 +1078,20 @@
                             </ListBox.ItemTemplate>
                         </ListBox>
 
-                        <!-- Notes in the empty space right of the Vodka card (row 3, columns 2-3) -->
-                        <Border x:Name="VodkaNoteBorder" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"
+                        </Grid>
+
+                        <!-- Vodka notes, under the runner cards so they never cover one -->
+                        <Border x:Name="VodkaNoteBorder" Grid.Row="1" Grid.Column="0"
                                 Visibility="Collapsed"
                                 Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1"
-                                CornerRadius="10" Padding="14,10" Margin="0,0,8,0"
-                                VerticalAlignment="Stretch" IsHitTestVisible="False">
-                            <StackPanel VerticalAlignment="Center">
+                                CornerRadius="10" Padding="14,8" Margin="0,8,8,0">
+                            <StackPanel>
                                 <TextBlock Text="Game settings: to change the game's settings, press F10 in the game."
                                            FontSize="12" Foreground="#CBD5E1" TextWrapping="Wrap"/>
                                 <TextBlock Text="Before you start the game, press Runtime and download the required files."
-                                           FontSize="12" Foreground="#CBD5E1" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                           FontSize="12" Foreground="#CBD5E1" TextWrapping="Wrap" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>
-                        </Grid>
 
                         <Grid Grid.Column="1" Margin="4,0,0,0">
                             <Grid.RowDefinitions>
