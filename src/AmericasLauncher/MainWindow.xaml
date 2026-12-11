@@ -838,17 +838,6 @@
                                 <TextBlock Text="ReVIctory" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
-                        <RadioButton x:Name="VodkaNavButton" GroupName="Nav"
-                                     Style="{StaticResource NavRadioStyle}"
-                                     Margin="8,0,0,0"
-                                     Height="30"
-                                     FontSize="13"
-                                     Checked="VodkaNav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="└──" Margin="0,0,6,0" VerticalAlignment="Center" FontFamily="Consolas" Foreground="{DynamicResource Text.Tertiary}"/>
-                                <TextBlock Text="Vodka" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </RadioButton>
                         </StackPanel>
                         <Border Height="1" Background="#3B4659" Margin="6,6"/>
                         <RadioButton x:Name="SaveNavButton" GroupName="Nav"
@@ -1004,13 +993,10 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel x:Name="VodkaPageHeader" Grid.Row="0" Grid.Column="0" Visibility="Collapsed">
-                            <TextBlock>
-                                <Run Text="Vodka" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC"/>
-                                <Run Text="  by skuza-oss" FontSize="11.5" Foreground="#94A3B8"/>
-                            </TextBlock>
-                            <TextBlock Text="Install / Update source downloads Vodka with git, Build compiles it and Launch Game starts it. NVIDIA RTX only."
-                                       FontSize="12.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,12"/>
+                        <!-- A sidebar entry's page: this header replaces the runner cards -->
+                        <StackPanel x:Name="RunnerPageHeader" Grid.Row="0" Grid.Column="0" Visibility="Collapsed">
+                            <TextBlock x:Name="RunnerPageTitle" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC"/>
+                            <TextBlock x:Name="RunnerPageDescription" FontSize="12.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,12,0"/>
                         </StackPanel>
 
                         <Grid Grid.Row="1" Grid.Column="0">
@@ -1115,7 +1101,7 @@
                             </StackPanel>
                         </Border>
 
-                        <Grid Grid.Row="1" Grid.Column="1" Margin="4,0,0,0">
+                        <Grid x:Name="RunnerStatusPanel" Grid.Row="1" Grid.Column="1" Margin="4,0,0,0">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="*"/>
                                 <RowDefinition Height="8"/>

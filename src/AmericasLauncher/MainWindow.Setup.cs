@@ -466,7 +466,8 @@ public partial class MainWindow
             }
             else
             {
-                OpenRunnerPage(p);   // the log is on that page
+                RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(x => x.Id == p.Id);
+                LaunchNavButton.IsChecked = true;   // the log is on the Launch page
                 if (_config.ReviewBeforeBuild) UpdateSource_Click(this, new RoutedEventArgs());
                 else Install_Click(this, new RoutedEventArgs());
             }
@@ -519,7 +520,8 @@ public partial class MainWindow
     private void OneClickBuild_Click(object sender, RoutedEventArgs e)
     {
         if (OneClickProfile is not { } p || IsNvidiaProfile(p)) return;
-        OpenRunnerPage(p);
+        RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(x => x.Id == p.Id);
+        LaunchNavButton.IsChecked = true;
         Install_Click(this, new RoutedEventArgs());   // Build with Review Before Build on, else download and build
     }
 
@@ -539,7 +541,8 @@ public partial class MainWindow
             NvidiaFramegen_Click(this, new RoutedEventArgs());
             return;
         }
-        OpenRunnerPage(p);
+        RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(x => x.Id == p.Id);
+        LaunchNavButton.IsChecked = true;
         Launch_Click(this, new RoutedEventArgs());
     }
 

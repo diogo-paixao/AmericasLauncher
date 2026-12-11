@@ -9,15 +9,15 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// The sidebar items under Launch (Settings > Sidebar Entries). An entry opens either a page of its own
-/// (Larp-CNF, Darner, FoxHound, ReVIctory, Vodka) or the Launch page with its runner selected. An entry with a
-/// pinned version gets its own card and source folder, so versions of one runner stay installed side by side;
-/// settings (console, GPU, resolution, launch options) stay per runner.
+/// The sidebar items under Launch (Settings > Sidebar Entries). An entry opens either a built-in page
+/// (Larp-CNF, Darner, FoxHound, ReVIctory) or a single view of one runner: the Launch page without the other
+/// runners. An entry with a pinned version gets its own card and source folder, so versions of one runner stay
+/// installed side by side; settings (console, GPU, resolution, launch options) stay per runner.
 /// </summary>
 public partial class MainWindow
 {
-    /// <summary>The card of each shown entry (the runner itself, or its pinned copy).</summary>
-    private readonly Dictionary<RadioButton, RunnerProfile> _sidebarTargets = new();
+    /// <summary>The runner of each shown entry (the runner itself, or its pinned copy) and the entry's label.</summary>
+    private readonly Dictionary<RadioButton, (RunnerProfile Runner, string Label)> _sidebarTargets = new();
 
     private bool SidebarEntrySelected => _sidebarTargets.Keys.Any(b => b.IsChecked == true);
 
@@ -27,7 +27,6 @@ public partial class MainWindow
     }
 
     private string? _lastLaunchKey;
-    private bool _vodkaPage;
 
     /// <summary>The built-in pages an entry can open, by id, with their sidebar buttons.</summary>
     private Dictionary<string, RadioButton> PageButtons() => new()
@@ -36,7 +35,6 @@ public partial class MainWindow
         ["nvidia"] = NvidiaNavButton,
         ["foxhound"] = FoxHoundNavButton,
         ["revictory"] = ReVIctoryNavButton,
-        ["vodka"] = VodkaNavButton,
     };
 
     /// <summary>Runners that are shown on a page with a runner list; Darner's page has none.</summary>
@@ -48,48 +46,35 @@ public partial class MainWindow
     }
     .Concat(SidebarRunners().Select(p => new SidebarTarget(p.Id, p.Name)));
 
-    private bool OnVodkaPage => VodkaNavButton.IsChecked == true
-        || _sidebarTargets.Any(t => t.Key.IsChecked == true && IsVodka(t.Value));
-
     /// <summary>
-    /// Launch and Vodka share one view. This shows only that page's runners and its header. While a runner is
-    /// installing or running the list is locked, so it is left as it is.
+    /// The Launch page lists every runner; an entry's page shows only its own, under a header. While a runner
+    /// is installing or running the list is locked, so the view is left as it is.
     /// </summary>
-    private void ApplyRunnerPage(bool vodka)
+    private void ApplyRunnerPage((RunnerProfile Runner, string Label)? page)
     {
         if (!RunnerBox.IsEnabled) return;
-        if (vodka != _vodkaPage && Selected is { } leaving && !IsVodka(leaving)) _lastLaunchKey = leaving.Key;
-        _vodkaPage = vodka;
-        RunnerBox.Items.Filter = o => IsVodka((RunnerProfile)o) == vodka;
-        VodkaPageHeader.Visibility = vodka ? Visibility.Visible : Visibility.Collapsed;
-        RunnerCardsRow.Height = vodka ? GridLength.Auto : new GridLength(300);
-        RunnerBox.VerticalAlignment = vodka ? VerticalAlignment.Top : VerticalAlignment.Stretch;   // keep card height
-        if (Selected == null) SelectRunner(_lastLaunchKey);
-    }
+        var single = page != null;
+        if (RunnerPageHeader.Visibility != Visibility.Visible && Selected is { } current) _lastLaunchKey = current.Key;
 
-    private void SelectRunner(string? key)
-    {
-        var shown = RunnerBox.Items.Cast<RunnerProfile>().ToList();
-        RunnerBox.SelectedItem = shown.FirstOrDefault(p => p.Key == key) ?? shown.FirstOrDefault();
-    }
+        RunnerBox.Items.Filter = single ? o => ((RunnerProfile)o).Key == page!.Value.Runner.Key : null;
+        RunnerBox.SelectedItem = single
+            ? page!.Value.Runner
+            : _launchProfiles.FirstOrDefault(p => p.Key == _lastLaunchKey) ?? _launchProfiles.FirstOrDefault();
 
-    /// <summary>Goes to the page that lists this runner and selects it.</summary>
-    private void OpenRunnerPage(RunnerProfile profile)
-    {
-        (IsVodka(profile) ? VodkaNavButton : LaunchNavButton).IsChecked = true;
-        ApplyRunnerPage(IsVodka(profile));
-        RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == profile.Id && p.Variant == null);
-    }
-
-    private void VodkaNav_Checked(object sender, RoutedEventArgs e)
-    {
-        Nav_Checked(sender, e);
-        if (RunnerBox.IsEnabled) SelectRunner("vodka");
+        RunnerPageTitle.Text = page?.Label ?? "";
+        RunnerPageDescription.Text = page?.Runner.Notes ?? "";
+        RunnerPageHeader.Visibility = single ? Visibility.Visible : Visibility.Collapsed;
+        RunnerBox.Visibility = single ? Visibility.Collapsed : Visibility.Visible;
+        RunnerCardsRow.Height = single ? new GridLength(0) : new GridLength(300);
+        // Without the cards, the status panel sits beside the header and the notes.
+        Grid.SetRow(RunnerStatusPanel, single ? 0 : 1);
+        Grid.SetRowSpan(RunnerStatusPanel, single ? 3 : 1);
     }
 
     /// <summary>Rebuilds the sidebar items and the pinned runner cards from the saved entries.</summary>
     private void RebuildSidebarEntries()
     {
+        ApplyRunnerPage(null);
         var selectedKey = Selected?.Key;
         CustomNavPanel.Children.Clear();
         _sidebarTargets.Clear();
@@ -101,22 +86,21 @@ public partial class MainWindow
             if (string.IsNullOrWhiteSpace(entry.Label)) continue;
 
             // The built-in button of a page: the first entry for it, without a version.
-            if (pages.TryGetValue(entry.RunnerId, out var page) && (entry.RunnerId != "vodka" || entry.Version.Length == 0))
+            if (pages.TryGetValue(entry.RunnerId, out var page))
             {
                 if (!CustomNavPanel.Children.Contains(page))
                 {
                     page.Content = NavContent(entry.Label);
                     page.Visibility = Visibility.Visible;
                     CustomNavPanel.Children.Add(page);
-                    continue;
                 }
-                if (entry.RunnerId != "vodka")
+                else
                 {
                     var link = NavButton(entry.Label);
                     link.Checked += (_, _) => page.IsChecked = true;
                     CustomNavPanel.Children.Add(link);
-                    continue;
                 }
+                continue;
             }
 
             var runner = SidebarRunners().FirstOrDefault(p => p.Id == entry.RunnerId);
@@ -139,7 +123,7 @@ public partial class MainWindow
 
             var button = NavButton(entry.Label);
             button.Checked += SidebarEntry_Checked;
-            _sidebarTargets[button] = target;
+            _sidebarTargets[button] = (target, entry.Label);
             CustomNavPanel.Children.Add(button);
         }
 
@@ -153,7 +137,8 @@ public partial class MainWindow
         _launchProfiles.RemoveAll(p => p.Variant != null);
         _launchProfiles.AddRange(pinned);
         RunnerBox.Items.Refresh();
-        SelectRunner(selectedKey);
+        RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Key == selectedKey)
+                                 ?? _launchProfiles.FirstOrDefault();
     }
 
     private RadioButton NavButton(string label) => new()
@@ -190,12 +175,7 @@ public partial class MainWindow
 
     private void SidebarEntry_Checked(object sender, RoutedEventArgs e)
     {
-        // The runner list is locked while a runner is installing or running; then only the page is shown.
-        if (sender is RadioButton button && RunnerBox.IsEnabled && _sidebarTargets.TryGetValue(button, out var target))
-        {
-            ApplyRunnerPage(IsVodka(target));
-            RunnerBox.SelectedItem = target;
-        }
+        if (sender is RadioButton button && _sidebarTargets.TryGetValue(button, out var page)) ApplyRunnerPage(page);
         Nav_Checked(sender, e);
     }
 
@@ -246,7 +226,7 @@ public partial class MainWindow
             };
 
             // Only runners built from source have versions.
-            version.IsEnabled = entry.RunnerId == "vodka" || !PageButtons().ContainsKey(entry.RunnerId);
+            version.IsEnabled = !PageButtons().ContainsKey(entry.RunnerId);
 
             var remove = new Button { Content = "✕", Padding = new Thickness(10, 4, 10, 4), ToolTip = "Remove entry" };
             remove.Click += (_, _) =>

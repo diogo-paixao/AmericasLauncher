@@ -1456,9 +1456,8 @@ public partial class MainWindow : Window
         if (FoldersNavButton.IsChecked == true) RefreshFoldersPage();
         if (ModsNavButton.IsChecked == true) { RefreshModsPage(); RefreshVictoryModsPage(); }
         if (SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) RefreshCnfPaths();
-        var onLaunchPage = LaunchNavButton.IsChecked == true || VodkaNavButton.IsChecked == true || SidebarEntrySelected;
-        if (onLaunchPage) ApplyRunnerPage(OnVodkaPage);
-        LaunchView.Visibility = onLaunchPage ? Visibility.Visible : Visibility.Collapsed;
+        if (LaunchNavButton.IsChecked == true) ApplyRunnerPage(null);
+        LaunchView.Visibility = LaunchNavButton.IsChecked == true || SidebarEntrySelected ? Visibility.Visible : Visibility.Collapsed;
         NvidiaView.Visibility = NvidiaNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (NvidiaNavButton.IsChecked == true) { UpdateNvidiaState(); LoadNvidiaSettings(); }
         FoxHoundView.Visibility = FoxHoundNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
