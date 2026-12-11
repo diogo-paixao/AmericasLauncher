@@ -187,8 +187,18 @@ public partial class MainWindow
         var targets = SidebarTargets().ToList();
         foreach (var entry in _config.SidebarEntries.ToList())
         {
-            // Transparent, not null, so the gaps between the boxes take a drop too.
-            var row = new Grid { Margin = new Thickness(0, 0, 0, 8), Background = Brushes.Transparent, AllowDrop = true };
+            var row = new Grid();
+            // Holds the line that shows where a dragged entry will land; transparent until then, so nothing moves.
+            // The background is transparent, not null, so the gaps between the boxes take a drop too.
+            var slot = new Border
+            {
+                Child = row,
+                AllowDrop = true,
+                Background = Brushes.Transparent,
+                BorderBrush = Brushes.Transparent,
+                BorderThickness = new Thickness(0, 2, 0, 2),
+                Padding = new Thickness(0, 2, 0, 2),
+            };
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -241,7 +251,7 @@ public partial class MainWindow
             };
 
             var handle = DragHandle(entry);
-            EnableDrop(row, entry);
+            EnableDrop(slot, entry);
 
             Grid.SetColumn(label, 1);
             Grid.SetColumn(runner, 2);
@@ -252,9 +262,15 @@ public partial class MainWindow
             row.Children.Add(runner);
             row.Children.Add(version);
             row.Children.Add(remove);
-            SidebarEntryRows.Children.Add(row);
+            SidebarEntryRows.Children.Add(slot);
         }
     }
+
+    // WPF has no grab cursors of its own.
+    private static readonly Cursor GrabCursor = LoadCursor("grab.cur"), GrabbingCursor = LoadCursor("grabbing.cur");
+
+    private static Cursor LoadCursor(string file) =>
+        new(Application.GetResourceStream(new Uri("pack://application:,,,/assets/" + file)).Stream);
 
     /// <summary>The dots on the left of a row: drag them onto another row to move the entry there.</summary>
     private TextBlock DragHandle(SidebarEntry entry)
@@ -267,10 +283,17 @@ public partial class MainWindow
             Padding = new Thickness(2, 0, 10, 0),
             VerticalAlignment = VerticalAlignment.Center,
             Background = Brushes.Transparent,
-            Cursor = Cursors.Hand,
+            Cursor = GrabCursor,
             ToolTip = "Drag to reorder",
         };
         handle.SetResourceReference(TextBlock.ForegroundProperty, "Text.Tertiary");
+        // While dragging, Windows asks for the cursor here instead of using the one above.
+        handle.GiveFeedback += (_, e) =>
+        {
+            e.UseDefaultCursors = false;
+            Mouse.SetCursor(GrabbingCursor);
+            e.Handled = true;
+        };
         handle.MouseMove += (_, e) =>
         {
             if (e.LeftButton == MouseButtonState.Pressed)
@@ -280,23 +303,37 @@ public partial class MainWindow
     }
 
     // The Preview events, because the text boxes in the row would otherwise take the drag for themselves.
-    private void EnableDrop(Grid row, SidebarEntry target)
+    private void EnableDrop(Border slot, SidebarEntry target)
     {
-        row.PreviewDragOver += (_, e) =>
+        static bool Below(Border slot, DragEventArgs e) => e.GetPosition(slot).Y > slot.ActualHeight / 2;
+
+        void Clear()
+        {
+            slot.BorderBrush = Brushes.Transparent;
+            slot.BorderThickness = new Thickness(0, 2, 0, 2);
+            slot.Padding = new Thickness(0, 2, 0, 2);
+        }
+
+        slot.PreviewDragOver += (_, e) =>
         {
             if (!e.Data.GetDataPresent(typeof(SidebarEntry))) return;
-            e.Effects = DragDropEffects.Move;
             e.Handled = true;
-            row.Opacity = 0.55;   // where it will land
+            Clear();
+            e.Effects = e.Data.GetData(typeof(SidebarEntry)) == target ? DragDropEffects.None : DragDropEffects.Move;
+            if (e.Effects == DragDropEffects.None) return;
+            // A line above or below the row, whichever half the pointer is on.
+            slot.BorderBrush = Hex("#38BDF8");
+            slot.BorderThickness = Below(slot, e) ? new Thickness(0, 0, 0, 2) : new Thickness(0, 2, 0, 0);
+            slot.Padding = Below(slot, e) ? new Thickness(0, 4, 0, 2) : new Thickness(0, 2, 0, 4);
         };
-        row.PreviewDragLeave += (_, _) => row.Opacity = 1;
-        row.PreviewDrop += (_, e) =>
+        slot.PreviewDragLeave += (_, _) => Clear();
+        slot.PreviewDrop += (_, e) =>
         {
-            row.Opacity = 1;
             if (e.Data.GetData(typeof(SidebarEntry)) is not SidebarEntry moved) return;
             e.Handled = true;
-            var to = _config.SidebarEntries.IndexOf(target);
-            if (moved == target || to < 0 || !_config.SidebarEntries.Remove(moved)) return;
+            Clear();
+            if (moved == target || !_config.SidebarEntries.Remove(moved)) return;
+            var to = _config.SidebarEntries.IndexOf(target) + (Below(slot, e) ? 1 : 0);
             _config.SidebarEntries.Insert(to, moved);
             _configService.Save(_config);
             RebuildSidebarEntries();

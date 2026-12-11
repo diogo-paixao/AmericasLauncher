@@ -29,6 +29,8 @@
     <Resource Include="assets\logo.png" />
     <Resource Include="assets\background.jpg" />
     <Resource Include="assets\americas-logo.ico" />
+    <Resource Include="assets\grab.cur" />
+    <Resource Include="assets\grabbing.cur" />
   </ItemGroup>
 
 </Project>
