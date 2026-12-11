@@ -792,6 +792,8 @@
                                 <TextBlock Text="New" Margin="8,2,0,0" FontSize="10.5" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="#FACC15" Opacity="0.45"/>
                             </StackPanel>
                         </RadioButton>
+                        <!-- The entries under Launch (Settings > Sidebar Entries), ordered and labelled in MainWindow.Sidebar.cs -->
+                        <StackPanel x:Name="CustomNavPanel">
                         <RadioButton x:Name="CnfNavButton" GroupName="Nav"
                                      Style="{StaticResource NavRadioStyle}"
                                      Margin="8,0,0,0"
@@ -836,6 +838,7 @@
                                 <TextBlock Text="ReVIctory" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
+                        </StackPanel>
                         <Border Height="1" Background="#3B4659" Margin="6,6"/>
                         <RadioButton x:Name="SaveNavButton" GroupName="Nav"
                                      Style="{StaticResource NavRadioStyle}"
@@ -971,7 +974,7 @@
                 <!-- VIEW 1: LAUNCH -->
                 <Grid x:Name="LaunchView" Visibility="Collapsed">
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="300"/>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -980,12 +983,23 @@
 
                     <!-- Top Runner Cards (2x3 Grid) + Status Color Legend -->
                     <Grid Grid.Row="0" Margin="0,0,0,12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition x:Name="RunnerCardsRow" Height="300"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="3*"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <Grid Grid.Column="0">
+                        <!-- A sidebar entry's page: this header replaces the runner cards -->
+                        <StackPanel x:Name="RunnerPageHeader" Grid.Row="0" Grid.Column="0" Visibility="Collapsed">
+                            <TextBlock x:Name="RunnerPageTitle" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC"/>
+                            <TextBlock x:Name="RunnerPageDescription" FontSize="12.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,12,0"/>
+                        </StackPanel>
+
+                        <Grid Grid.Row="1" Grid.Column="0">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="*"/>
@@ -1006,7 +1020,7 @@
                                  Margin="-5,0,8,0">
                             <ListBox.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <UniformGrid Columns="3" Rows="3"/>
+                                    <UniformGrid Columns="3"/>
                                 </ItemsPanelTemplate>
                             </ListBox.ItemsPanel>
                             <ListBox.ItemTemplate>
@@ -1072,22 +1086,22 @@
                             </ListBox.ItemTemplate>
                         </ListBox>
 
-                        <!-- Notes in the empty space right of the Vodka card (row 3, columns 2-3) -->
-                        <Border x:Name="VodkaNoteBorder" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"
+                        </Grid>
+
+                        <!-- Vodka notes, under the runner cards so they never cover one -->
+                        <Border x:Name="VodkaNoteBorder" Grid.Row="2" Grid.Column="0"
                                 Visibility="Collapsed"
                                 Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1"
-                                CornerRadius="10" Padding="14,10" Margin="0,0,8,0"
-                                VerticalAlignment="Stretch" IsHitTestVisible="False">
-                            <StackPanel VerticalAlignment="Center">
+                                CornerRadius="10" Padding="14,8" Margin="0,8,8,0">
+                            <StackPanel>
                                 <TextBlock Text="Game settings: to change the game's settings, press F10 in the game."
                                            FontSize="12" Foreground="#CBD5E1" TextWrapping="Wrap"/>
                                 <TextBlock Text="Before you start the game, press Runtime and download the required files."
-                                           FontSize="12" Foreground="#CBD5E1" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                           FontSize="12" Foreground="#CBD5E1" TextWrapping="Wrap" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>
-                        </Grid>
 
-                        <Grid Grid.Column="1" Margin="4,0,0,0">
+                        <Grid x:Name="RunnerStatusPanel" Grid.Row="1" Grid.Column="1" Margin="4,0,0,0">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="*"/>
                                 <RowDefinition Height="8"/>
@@ -2728,6 +2742,25 @@
                                              Margin="12,0,0,0"/>
                                 </Grid>
                             </StackPanel>
+                        </Border>
+
+<!-- Sidebar Entries: the user's own items under Launch -->
+                        <Border Background="#212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12"
+                                Padding="20,16,20,18" Margin="0,0,0,16">
+                            <Expander Style="{StaticResource CardExpanderStyle}" IsExpanded="False">
+                                <Expander.Header>
+                                    <StackPanel>
+                                        <TextBlock Text="Sidebar Entries" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
+                                        <TextBlock Text="The items under Launch. Drag the dots to reorder them, rename or remove the default ones, or add your own: a label, a page or runner and, for runners, an optional version (git tag or branch). A version is installed in its own folder; delete it under Storage before removing the entry."
+                                                   FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Expander.Header>
+                                <StackPanel>
+                                    <StackPanel x:Name="SidebarEntryRows"/>
+                                    <Button Content="Add entry" HorizontalAlignment="Left" Padding="16,8"
+                                            Click="AddSidebarEntry_Click"/>
+                                </StackPanel>
+                            </Expander>
                         </Border>
 
 <!-- Custom Runners 1-3: GitHub URL without .git (collapsed until clicked) -->

@@ -90,7 +90,28 @@ public sealed class RunnerProfile : INotifyPropertyChanged
 
     /// <summary>The three Custom Runner slots: their names can be changed on the Launch page.</summary>
     [JsonIgnore]
-    public bool IsCustom => Id.StartsWith("custom", StringComparison.OrdinalIgnoreCase);
+    public bool IsCustom => Variant == null && Id.StartsWith("custom", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Set on a copy pinned to a version (a sidebar entry): the version as used in its folder name.</summary>
+    [JsonIgnore] public string? Variant { get; private set; }
+
+    /// <summary>Names this copy's own folder and build record; the same as Id unless pinned.</summary>
+    [JsonIgnore] public string Key => Variant == null ? Id : $"{Id}@{Variant}";
+
+    /// <summary>
+    /// A copy of this runner fixed to a git tag or branch. It keeps the Id, so runner-specific behaviour and
+    /// the user's settings still apply, but it has its own source folder.
+    /// </summary>
+    public RunnerProfile Pinned(string version, string name)
+    {
+        var copy = (RunnerProfile)MemberwiseClone();
+        copy.PropertyChanged = null;
+        copy._healthState = RunnerHealthState.NotInstalled;
+        copy._name = name;
+        copy.Branch = version;
+        copy.Variant = version.Replace('/', '_');
+        return copy;
+    }
 
     /// <summary>Shows a "New" badge beside the name on the Launch page.</summary>
     [JsonPropertyName("isNew")] public bool IsNew { get; set; }

@@ -18,7 +18,7 @@ public sealed class RunnerService
     public static string EffectiveRunnersRoot =>
         !string.IsNullOrWhiteSpace(CustomRunnersRoot) ? CustomRunnersRoot : Paths.Root;
 
-    public static string SourceDir(RunnerProfile p) => Path.Combine(EffectiveRunnersRoot, "sources", p.Id);
+    public static string SourceDir(RunnerProfile p) => Path.Combine(EffectiveRunnersRoot, "sources", p.Key);
     /// <summary>
     /// The runner's exe. A build that produced a different file name (larp.exe, a custom name) is remembered in a
     /// small marker file in the source folder, so the name is found again on the next start.
@@ -192,6 +192,7 @@ public sealed class RunnerService
     {
         // sourceOnly: runners without a built exe (Nvidia page) count as installed when the git clone exists.
         if (sourceOnly ? !HasSource(p) : !IsInstalled(p)) return UpdateStatus.NotInstalled;
+        if (p.Variant != null) return UpdateStatus.UpToDate;   // pinned: newer commits are not an update
         try
         {
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -242,6 +243,9 @@ public sealed class RunnerService
             if (!IsInstalled(p))
                 return RunnerHealthState.NotInstalled;
 
+            if (p.Variant != null)
+                return RunnerHealthState.UpToDate;   // pinned: newer commits are not an update
+
             var local = await GetHeadAsync(SourceDir(p), cts.Token, full: true);
             string remote;
             lock (lines)
@@ -291,7 +295,19 @@ public sealed class RunnerService
 
         var dir = SourceDir(p);
         var before = "";
-        if (HasSource(p))
+        if (HasSource(p) && p.Variant != null)
+        {
+            // Pinned: fetch that tag or branch only, never the default branch.
+            before = await GetHeadAsync(dir, ct, full: true);
+            log($"=== Updating source ({p.Branch}) ===");
+            if (await ProcessRunner.RunAsync("git", $"fetch --depth 1 origin \"{p.Branch}\"", dir, log, ct) != 0 ||
+                await ProcessRunner.RunAsync("git", "reset --hard FETCH_HEAD", dir, log, ct) != 0)
+            {
+                log($"[!!] Could not get version {p.Branch}.");
+                return false;
+            }
+        }
+        else if (HasSource(p))
         {
             before = await GetHeadAsync(dir, ct, full: true);
             log(reviewStep ? "=== Updating source (download only, nothing is built) ===" : "=== Updating source ===");
@@ -391,7 +407,7 @@ public sealed class RunnerService
         // again, though its source did not change (AgilityService).
         var missingWindows10Support = AgilityService.Needed && IsInstalled(p) && !AgilityService.HasExports(ExePath(p));
         if (IsInstalled(p) && !missingWindows10Support &&
-            config.InstalledVersions.TryGetValue(p.Id, out var built) &&
+            config.InstalledVersions.TryGetValue(p.Key, out var built) &&
             string.Equals(built, after, StringComparison.OrdinalIgnoreCase))
         {
             log($"Already built from this source ({after}).");
@@ -505,7 +521,7 @@ public sealed class RunnerService
                     "\"the device supports SM 0x65 only\" (not a Rust/cargo runner?).");
         }
 
-        config.InstalledVersions[p.Id] = after;
+        config.InstalledVersions[p.Key] = after;
         log($"[ok] {p.Name} is ready ({after}).");
         return true;
     }

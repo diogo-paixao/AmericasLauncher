@@ -32,9 +32,10 @@ public partial class MainWindow
     // In visual order, top to bottom.
     private IEnumerable<RadioButton> NavButtons() => new[]
     {
-        HomeNavButton, ReleaseNotesNavButton, LaunchNavButton, CnfNavButton, NvidiaNavButton, FoxHoundNavButton,
-        ReVIctoryNavButton, SaveNavButton, ModsNavButton, FoldersNavButton, PortStatusNavButton, SettingsNavButton,
-    };
+        HomeNavButton, ReleaseNotesNavButton, LaunchNavButton,
+    }
+    .Concat(CustomNavPanel.Children.OfType<RadioButton>().Where(b => b.Visibility == Visibility.Visible))
+    .Concat(new[] { SaveNavButton, ModsNavButton, FoldersNavButton, PortStatusNavButton, SettingsNavButton });
 
     private void MoveControllerFocus(GamepadService.Nav nav)
     {
