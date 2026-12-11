@@ -2751,7 +2751,7 @@
                                 <Expander.Header>
                                     <StackPanel>
                                         <TextBlock Text="Sidebar Entries" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
-                                        <TextBlock Text="The items under Launch. Rename or remove the default ones, or add your own: a label, a page or runner and, for runners, an optional version (git tag or branch). A version is installed in its own folder; delete it under Storage before removing the entry."
+                                        <TextBlock Text="The items under Launch. Drag the dots to reorder them, rename or remove the default ones, or add your own: a label, a page or runner and, for runners, an optional version (git tag or branch). A version is installed in its own folder; delete it under Storage before removing the entry."
                                                    FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </Expander.Header>

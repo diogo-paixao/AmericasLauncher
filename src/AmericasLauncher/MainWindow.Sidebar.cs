@@ -2,6 +2,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Input;
 using System.Windows.Media;
 using AmericasLauncher.Models;
 using AmericasLauncher.Services;
@@ -186,7 +187,9 @@ public partial class MainWindow
         var targets = SidebarTargets().ToList();
         foreach (var entry in _config.SidebarEntries.ToList())
         {
-            var row = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+            // Transparent, not null, so the gaps between the boxes take a drop too.
+            var row = new Grid { Margin = new Thickness(0, 0, 0, 8), Background = Brushes.Transparent, AllowDrop = true };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -237,15 +240,68 @@ public partial class MainWindow
                 LoadSidebarEditor();
             };
 
-            Grid.SetColumn(runner, 1);
-            Grid.SetColumn(version, 2);
-            Grid.SetColumn(remove, 3);
+            var handle = DragHandle(entry);
+            EnableDrop(row, entry);
+
+            Grid.SetColumn(label, 1);
+            Grid.SetColumn(runner, 2);
+            Grid.SetColumn(version, 3);
+            Grid.SetColumn(remove, 4);
+            row.Children.Add(handle);
             row.Children.Add(label);
             row.Children.Add(runner);
             row.Children.Add(version);
             row.Children.Add(remove);
             SidebarEntryRows.Children.Add(row);
         }
+    }
+
+    /// <summary>The dots on the left of a row: drag them onto another row to move the entry there.</summary>
+    private TextBlock DragHandle(SidebarEntry entry)
+    {
+        var handle = new TextBlock
+        {
+            Text = "⠿",
+            FontFamily = new FontFamily("Segoe UI Symbol"),
+            FontSize = 18,
+            Padding = new Thickness(2, 0, 10, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            Background = Brushes.Transparent,
+            Cursor = Cursors.SizeNS,
+            ToolTip = "Drag to reorder",
+        };
+        handle.SetResourceReference(TextBlock.ForegroundProperty, "Text.Tertiary");
+        handle.MouseMove += (_, e) =>
+        {
+            if (e.LeftButton == MouseButtonState.Pressed)
+                DragDrop.DoDragDrop(handle, new DataObject(typeof(SidebarEntry), entry), DragDropEffects.Move);
+        };
+        return handle;
+    }
+
+    // The Preview events, because the text boxes in the row would otherwise take the drag for themselves.
+    private void EnableDrop(Grid row, SidebarEntry target)
+    {
+        row.PreviewDragOver += (_, e) =>
+        {
+            if (!e.Data.GetDataPresent(typeof(SidebarEntry))) return;
+            e.Effects = DragDropEffects.Move;
+            e.Handled = true;
+            row.Opacity = 0.55;   // where it will land
+        };
+        row.PreviewDragLeave += (_, _) => row.Opacity = 1;
+        row.PreviewDrop += (_, e) =>
+        {
+            row.Opacity = 1;
+            if (e.Data.GetData(typeof(SidebarEntry)) is not SidebarEntry moved) return;
+            e.Handled = true;
+            var to = _config.SidebarEntries.IndexOf(target);
+            if (moved == target || to < 0 || !_config.SidebarEntries.Remove(moved)) return;
+            _config.SidebarEntries.Insert(to, moved);
+            _configService.Save(_config);
+            RebuildSidebarEntries();
+            LoadSidebarEditor();
+        };
     }
 
     private TextBox SidebarTextBox(string text, string tip) => new()
